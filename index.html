@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inverse-tigator | Paired-End Read Orientation Calculator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .tagline {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .container {
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #34495e;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        .inversion-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .inversion-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .inversion-row label {
+            font-weight: bold;
+            min-width: 60px;
+            color: #2c3e50;
+        }
+
+        .inversion-row input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            width: 140px;
+        }
+
+        .inversion-row input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .color-indicator {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #219a52;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+            padding: 8px 12px;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .visualization {
+            position: relative;
+            height: 200px;
+            background: #ecf0f1;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .chromosome-line {
+            position: absolute;
+            top: 50%;
+            left: 20px;
+            right: 20px;
+            height: 4px;
+            background: #7f8c8d;
+            transform: translateY(-50%);
+        }
+
+        .inversion-bar {
+            position: absolute;
+            height: 30px;
+            border-radius: 4px;
+            opacity: 0.7;
+            border: 2px solid rgba(0, 0, 0, 0.3);
+        }
+
+        .breakpoint-marker {
+            position: absolute;
+            width: 3px;
+            background: #2c3e50;
+            z-index: 10;
+        }
+
+        .breakpoint-label {
+            position: absolute;
+            font-size: 10px;
+            color: #2c3e50;
+            white-space: nowrap;
+            transform: rotate(-45deg);
+            transform-origin: left bottom;
+        }
+
+        .scale-label {
+            position: absolute;
+            bottom: 5px;
+            font-size: 11px;
+            color: #7f8c8d;
+        }
+
+        .inversion-label {
+            position: absolute;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);
+            padding: 2px 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #34495e;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .signature {
+            font-family: monospace;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .signature-normal {
+            color: #e74c3c;
+        }
+
+        .signature-flipped {
+            color: #27ae60;
+        }
+
+        .overlap-list {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        .legend {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 4px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+        }
+
+        .explanation {
+            background: #e8f4f8;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .explanation h3 {
+            margin-top: 0;
+            color: #2980b9;
+        }
+
+        .explanation p {
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        .explanation code {
+            background: #d5e8f0;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+
+        .no-results {
+            text-align: center;
+            color: #7f8c8d;
+            padding: 40px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 13px;
+        }
+
+        footer a {
+            color: #3498db;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Inverse-tigator</h1>
+    <p class="tagline">Investigating paired-end read orientations in nested inversions</p>
+
+    <div class="container">
+        <h2>Input Inversions</h2>
+        <div class="inversion-inputs" id="inversionInputs">
+            <!-- Inversion rows will be added here -->
+        </div>
+        <div class="button-row">
+            <button class="btn-primary" onclick="addInversion()">+ Add Inversion</button>
+            <button class="btn-success" onclick="analyze()">Analyze</button>
+        </div>
+    </div>
+
+    <div class="container" id="resultsContainer" style="display: none;">
+        <h2>Visualization</h2>
+        <div class="visualization" id="visualization">
+            <div class="chromosome-line"></div>
+        </div>
+        <div class="legend" id="legend"></div>
+
+        <h2 style="margin-top: 30px;">Breakpoint Analysis</h2>
+        <div id="resultsTable"></div>
+    </div>
+
+    <div class="container">
+        <div class="explanation">
+            <h3>How it works</h3>
+            <p>
+                For paired-end Illumina reads, the normal read orientation is <code>+/-</code> (forward-reverse).
+                When reads span an inversion breakpoint, the orientation changes to <code>++</code> or <code>--</code>.
+            </p>
+            <p>
+                However, when inversions overlap, a breakpoint may be inside another inversion.
+                Each overlapping inversion flips the expected signature:
+            </p>
+            <p>
+                <strong>0, 2, 4... overlapping inversions:</strong> <code>++/--</code> (standard inversion
+                signature)<br>
+                <strong>1, 3, 5... overlapping inversions:</strong> <code>+/-</code> (appears normal!)
+            </p>
+            <p>
+                This tool calculates the expected read orientation signature at each breakpoint,
+                accounting for nested inversions.
+            </p>
+        </div>
+    </div>
+
+    <footer>
+        <p>Made for investigating complex structural variants, because why not!</p>
+        <p><a href="https://github.com/vihoikka/inversetigator" target="_blank">GitHub</a></p>
+    </footer>
+
+    <script>
+        const colors = [
+            '#e74c3c', '#3498db', '#27ae60', '#9b59b6',
+            '#f39c12', '#1abc9c', '#e67e22', '#34495e'
+        ];
+
+        let inversionCount = 0;
+
+        function addInversion(bp1 = '', bp2 = '') {
+            const container = document.getElementById('inversionInputs');
+            const index = inversionCount++;
+            const color = colors[index % colors.length];
+
+            const row = document.createElement('div');
+            row.className = 'inversion-row';
+            row.id = `inv-row-${index}`;
+            row.innerHTML = `
+                <span class="color-indicator" style="background: ${color}"></span>
+                <label>inv${index + 1}:</label>
+                <input type="text" placeholder="Breakpoint 1" id="bp1-${index}" value="${bp1}">
+                <span>-</span>
+                <input type="text" placeholder="Breakpoint 2" id="bp2-${index}" value="${bp2}">
+                <button class="btn-danger" onclick="removeInversion(${index})">Remove</button>
+            `;
+            container.appendChild(row);
+        }
+
+        function removeInversion(index) {
+            const row = document.getElementById(`inv-row-${index}`);
+            if (row) {
+                row.remove();
+            }
+        }
+
+        function parseNumber(str) {
+            // Remove commas and spaces, then parse
+            return parseInt(str.replace(/[,\s]/g, ''), 10);
+        }
+
+        function formatNumber(num) {
+            return num.toLocaleString();
+        }
+
+        function getInversions() {
+            const inversions = [];
+            const rows = document.querySelectorAll('.inversion-row');
+
+            rows.forEach((row, displayIndex) => {
+                const inputs = row.querySelectorAll('input');
+                const bp1 = parseNumber(inputs[0].value);
+                const bp2 = parseNumber(inputs[1].value);
+
+                if (!isNaN(bp1) && !isNaN(bp2)) {
+                    inversions.push({
+                        name: `inv${displayIndex + 1}`,
+                        bp1: Math.min(bp1, bp2),
+                        bp2: Math.max(bp1, bp2),
+                        originalBp1: bp1,
+                        originalBp2: bp2,
+                        color: colors[displayIndex % colors.length]
+                    });
+                }
+            });
+
+            return inversions;
+        }
+
+        function isInside(position, inversion) {
+            return position > inversion.bp1 && position < inversion.bp2;
+        }
+
+        function analyzeBreakpoint(position, inversions, currentInversion) {
+            const overlapping = inversions.filter(inv =>
+                inv.name !== currentInversion.name && isInside(position, inv)
+            );
+
+            const count = overlapping.length;
+            const signature = count % 2 === 0 ? '++/--' : '+/-';
+
+            return {
+                position,
+                overlapping,
+                count,
+                signature
+            };
+        }
+
+        function analyze() {
+            const inversions = getInversions();
+
+            if (inversions.length === 0) {
+                alert('Please add at least one inversion with valid coordinates.');
+                return;
+            }
+
+            // Show results container
+            document.getElementById('resultsContainer').style.display = 'block';
+
+            // Draw visualization
+            drawVisualization(inversions);
+
+            // Generate results table
+            generateResultsTable(inversions);
+        }
+
+        function drawVisualization(inversions) {
+            const viz = document.getElementById('visualization');
+            const legend = document.getElementById('legend');
+
+            // Clear previous content except chromosome line
+            viz.innerHTML = '<div class="chromosome-line"></div>';
+            legend.innerHTML = '';
+
+            // Find min and max positions
+            let minPos = Infinity;
+            let maxPos = -Infinity;
+
+            inversions.forEach(inv => {
+                minPos = Math.min(minPos, inv.bp1);
+                maxPos = Math.max(maxPos, inv.bp2);
+            });
+
+            // Add padding
+            const range = maxPos - minPos;
+            const padding = range * 0.1;
+            minPos -= padding;
+            maxPos += padding;
+
+            const vizWidth = viz.clientWidth - 40; // Account for left/right padding
+            const leftOffset = 20;
+
+            function posToX(pos) {
+                return leftOffset + ((pos - minPos) / (maxPos - minPos)) * vizWidth;
+            }
+
+            // Draw inversions
+            inversions.forEach((inv, index) => {
+                const x1 = posToX(inv.bp1);
+                const x2 = posToX(inv.bp2);
+                const y = 60 + (index * 35);
+
+                // Inversion bar
+                const bar = document.createElement('div');
+                bar.className = 'inversion-bar';
+                bar.style.left = `${x1}px`;
+                bar.style.width = `${x2 - x1}px`;
+                bar.style.top = `${y}px`;
+                bar.style.background = inv.color;
+                viz.appendChild(bar);
+
+                // Label
+                const label = document.createElement('div');
+                label.className = 'inversion-label';
+                label.style.left = `${x1 + 5}px`;
+                label.style.top = `${y + 5}px`;
+                label.textContent = inv.name;
+                viz.appendChild(label);
+
+                // Breakpoint markers
+                [inv.bp1, inv.bp2].forEach((bp, bpIndex) => {
+                    const marker = document.createElement('div');
+                    marker.className = 'breakpoint-marker';
+                    marker.style.left = `${posToX(bp)}px`;
+                    marker.style.top = `${y}px`;
+                    marker.style.height = '30px';
+                    marker.style.background = inv.color;
+                    viz.appendChild(marker);
+                });
+
+                // Legend item
+                const legendItem = document.createElement('div');
+                legendItem.className = 'legend-item';
+                legendItem.innerHTML = `
+                    <span class="color-indicator" style="background: ${inv.color}"></span>
+                    <span>${inv.name}: ${formatNumber(inv.bp1)} - ${formatNumber(inv.bp2)}</span>
+                `;
+                legend.appendChild(legendItem);
+            });
+
+            // Scale labels
+            const scalePositions = [minPos, minPos + (maxPos - minPos) / 2, maxPos];
+            scalePositions.forEach(pos => {
+                const label = document.createElement('div');
+                label.className = 'scale-label';
+                label.style.left = `${posToX(pos)}px`;
+                label.style.transform = 'translateX(-50%)';
+                label.textContent = formatNumber(Math.round(pos));
+                viz.appendChild(label);
+            });
+        }
+
+        function generateResultsTable(inversions) {
+            const container = document.getElementById('resultsTable');
+
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Inversion</th>
+                            <th>Breakpoint</th>
+                            <th>Position</th>
+                            <th>Inside Other Inversions</th>
+                            <th>Overlap Count</th>
+                            <th>Read Signature</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            inversions.forEach(inv => {
+                // Analyze both breakpoints
+                const bp1Analysis = analyzeBreakpoint(inv.originalBp1, inversions, inv);
+                const bp2Analysis = analyzeBreakpoint(inv.originalBp2, inversions, inv);
+
+                [
+                    { label: 'Left', analysis: inv.originalBp1 <= inv.originalBp2 ? bp1Analysis : bp2Analysis },
+                    { label: 'Right', analysis: inv.originalBp1 <= inv.originalBp2 ? bp2Analysis : bp1Analysis }
+                ].forEach((bp, index) => {
+                    const signatureClass = bp.analysis.signature === '++/--' ? 'signature-normal' : 'signature-flipped';
+                    const overlappingNames = bp.analysis.overlapping.map(o => o.name).join(', ') || '-';
+
+                    html += `
+                        <tr>
+                            ${index === 0 ? `<td rowspan="2" style="vertical-align: middle;"><span class="color-indicator" style="background: ${inv.color}; vertical-align: middle;"></span> <strong>${inv.name}</strong></td>` : ''}
+                            <td>${bp.label}</td>
+                            <td>${formatNumber(bp.analysis.position)}</td>
+                            <td class="overlap-list">${overlappingNames}</td>
+                            <td>${bp.analysis.count} (${bp.analysis.count % 2 === 0 ? 'even' : 'odd'})</td>
+                            <td class="signature ${signatureClass}">${bp.analysis.signature}</td>
+                        </tr>
+                    `;
+                });
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // Initialize with 3 empty inversions
+        addInversion();
+        addInversion();
+        addInversion();
+    </script>
+</body>
+
+</html>

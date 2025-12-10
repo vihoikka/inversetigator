@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inversetigator | Timeline View</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <div class="header-container">
+        <div class="version-badge" id="versionBadge"></div>
+        <h1>Inversetigator</h1>
+        <p class="tagline">Timeline View - How inversions reshape the genome over time</p>
+    </div>
+
+    <div class="nav-links">
+        <a href="index.html">Breakpoint Analysis</a>
+        <a href="timeline.html"><strong>Timeline View</strong></a>
+    </div>
+
+    <div class="container">
+        <h2>Input Inversions (in chronological order)</h2>
+        <p style="color: #7f8c8d; margin-bottom: 15px;">
+            Enter inversions in the order they occurred. Use original/reference coordinates.
+        </p>
+
+        <div class="genome-length-input">
+            <label>Genome/Chromosome Length (optional):</label>
+            <input type="text" id="genomeLengthInput" placeholder="e.g., 50000000">
+            <span>Shows inversions in context of full sequence</span>
+        </div>
+
+        <div class="inversion-inputs" id="inversionInputs"></div>
+        <div class="button-row">
+            <button class="btn-primary" onclick="addInversion()">+ Add Inversion</button>
+            <button class="btn-success" onclick="startVisualization()">Visualize Timeline</button>
+            <a href="#" onclick="loadExampleData(); return false;">Load example data</a>
+        </div>
+    </div>
+
+    <div class="container" id="resultsContainer" style="display: none;">
+        <h2>Genome Evolution</h2>
+
+        <div class="playback-controls">
+            <button class="btn-secondary playback-btn" onclick="goToStart()" title="Go to start">|&lt;</button>
+            <button class="btn-secondary playback-btn" onclick="stepBackward()" title="Step backward">&lt;</button>
+            <button class="btn-primary playback-btn" id="playPauseBtn" onclick="togglePlay()" title="Play/Pause">&#9654;</button>
+            <button class="btn-secondary playback-btn" onclick="stepForward()" title="Step forward">&gt;</button>
+            <button class="btn-secondary playback-btn" onclick="goToEnd()" title="Go to end">&gt;|</button>
+        </div>
+
+        <div class="step-indicator" id="stepIndicator">Original Genome</div>
+
+        <div class="speed-control">
+            <label>Animation Speed:</label>
+            <input type="range" id="speedSlider" min="500" max="3000" value="1500" onchange="updateSpeed()">
+            <span id="speedValue">1.5s</span>
+        </div>
+
+        <div class="visualization timeline-visualization" id="visualization">
+            <div class="stacked-genomes" id="stackedGenomes"></div>
+            <div class="scale-bar"></div>
+            <div class="position-markers" id="positionMarkers"></div>
+        </div>
+
+        <div class="segment-colors" id="segmentColors"></div>
+
+        <div class="history-panel" id="historyPanel">
+            <h3 style="margin-top: 0;">Inversion History</h3>
+            <div id="historySteps"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="explanation">
+            <h3>How it works</h3>
+            <p>
+                This view shows how a genome is reorganized through sequential inversions.
+                Each segment is color-coded and labeled with its original position.
+            </p>
+            <p>
+                <strong>Arrows indicate orientation:</strong><br>
+                &rarr; = Original orientation (forward)<br>
+                &larr; = Inverted orientation (reverse complement)
+            </p>
+            <p>
+                As inversions occur, segments are flipped in place and their orientation changes.
+                Nested inversions can flip segments back to their original orientation.
+            </p>
+        </div>
+    </div>
+
+    <footer>
+        <p>Made for investigating complex structural variants, because why not!</p>
+        <p><a href="https://github.com/vihoikka/inversetigator" target="_blank">GitHub</a></p>
+
+        <div class="citation-box">
+            <strong>Citation:</strong>
+            <p id="citationText" class="citation-text"></p>
+            <button class="btn-primary" onclick="copyCitation()">Copy citation</button>
+        </div>
+    </footer>
+
+    <script src="js/common.js"></script>
+    <script src="js/timeline.js"></script>
+</body>
+
+</html>

@@ -2,6 +2,14 @@
 
 Visualize inversions, their breakpoints and paired-end read orientations.
 
+## Features
+
+### Breakpoint Analysis (`index.html`)
+Calculate paired-end read orientation signatures at each inversion breakpoint, accounting for nested inversions.
+
+### Timeline View (`timeline.html`)
+Watch how a genome is reorganized through sequential inversions with animated playback controls. Step through history to see how segments get flipped and reordered.
+
 ## The Problem
 
 When analyzing structural variants from paired-end sequencing data:
@@ -18,9 +26,15 @@ This tool helps you figure out what signatures to expect at each breakpoint.
 
 ## Usage
 
+### Breakpoint Analysis
 1. Enter inversion coordinates (breakpoint 1 and breakpoint 2 for each)
 2. Click "Analyze"
 3. View the visualization and signature table
+
+### Timeline View
+1. Enter inversions in chronological order (when they occurred)
+2. Click "Visualize Timeline"
+3. Use playback controls to step through history or watch the animation
 
 ## Example
 
@@ -33,7 +47,7 @@ The tool will show that inv2's breakpoints both have `++/--` signatures (because
 
 ## Hosting on GitHub Pages
 
-This is a single static HTML file:
+These are static HTML files with no dependencies:
 
 1. Push to a GitHub repository
 2. Go to Settings > Pages

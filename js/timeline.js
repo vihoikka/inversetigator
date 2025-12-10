@@ -157,15 +157,9 @@ function applyInversion(segments, inversion) {
 
 function renderGenome(segments) {
     const stackedContainer = document.getElementById('stackedGenomes');
-    const markersContainer = document.getElementById('positionMarkers');
     stackedContainer.innerHTML = '';
-    markersContainer.innerHTML = '';
 
     const segmentWidth = segments.reduce((sum, seg) => sum + (seg.originalEnd - seg.originalStart), 0);
-    const maxInvPos = Math.max(...breakpoints);
-    let displayStart = genomeStart;
-    let displayEnd = genomeLength || maxInvPos;
-
     const statesToShow = allGenomeStates.slice(0, currentStep + 1);
 
     statesToShow.forEach((state, stateIndex) => {
@@ -214,9 +208,7 @@ function renderGenome(segments) {
         drawInversionLines(statesToShow);
     }, 50);
 
-    const vizElement = document.getElementById('visualization');
-    const vizWidth = vizElement.clientWidth - 65;
-    renderPositionMarkers(displayStart, displayEnd, vizWidth);
+    renderPositionMarkers();
     renderSegmentColors(segments);
 }
 
@@ -326,50 +318,38 @@ function calculateSegmentPositions(segments, containerWidth, totalSegmentWidth) 
     return positions;
 }
 
-function renderPositionMarkers(start, end, vizWidth) {
+function renderPositionMarkers() {
     const container = document.getElementById('positionMarkers');
     container.innerHTML = '';
 
-    const range = end - start;
-    const targetTicks = 8;
-    const rawInterval = range / targetTicks;
-    const magnitude = Math.pow(10, Math.floor(Math.log10(rawInterval)));
-    const normalized = rawInterval / magnitude;
+    // Calculate total segment width for positioning
+    const segments = allGenomeStates[0].segments;
+    const totalWidth = segments.reduce((sum, seg) => sum + (seg.originalEnd - seg.originalStart), 0);
 
-    let interval;
-    if (normalized <= 1.5) interval = magnitude;
-    else if (normalized <= 3) interval = 2 * magnitude;
-    else if (normalized <= 7) interval = 5 * magnitude;
-    else interval = 10 * magnitude;
+    // Show markers at segment boundaries (breakpoints)
+    let currentX = 0;
+    segments.forEach((seg, index) => {
+        const width = seg.originalEnd - seg.originalStart;
+        const xPercent = (currentX / totalWidth) * 100;
 
-    const firstTick = Math.ceil(start / interval) * interval;
-
-    for (let pos = firstTick; pos <= end; pos += interval) {
-        const xPercent = ((pos - start) / range) * 100;
-
+        // Add marker at segment start
         const marker = document.createElement('div');
         marker.className = 'position-marker major';
         marker.style.left = `${xPercent}%`;
-        marker.textContent = formatCompactNumber(pos);
+        marker.textContent = formatCompactNumber(seg.originalStart);
         container.appendChild(marker);
-    }
 
-    if (firstTick > start) {
-        const startMarker = document.createElement('div');
-        startMarker.className = 'position-marker';
-        startMarker.style.left = '0%';
-        startMarker.textContent = formatCompactNumber(start);
-        container.appendChild(startMarker);
-    }
+        currentX += width;
 
-    const lastTick = Math.floor(end / interval) * interval;
-    if (lastTick < end && (end - lastTick) / range > 0.05) {
-        const endMarker = document.createElement('div');
-        endMarker.className = 'position-marker';
-        endMarker.style.left = '100%';
-        endMarker.textContent = formatCompactNumber(end);
-        container.appendChild(endMarker);
-    }
+        // Add end marker for last segment
+        if (index === segments.length - 1 && !seg.isFinal) {
+            const endMarker = document.createElement('div');
+            endMarker.className = 'position-marker major';
+            endMarker.style.left = '100%';
+            endMarker.textContent = formatCompactNumber(seg.originalEnd);
+            container.appendChild(endMarker);
+        }
+    });
 }
 
 function formatCompactNumber(num) {

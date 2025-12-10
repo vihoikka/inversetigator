@@ -547,7 +547,8 @@ tr:hover {
 .position-markers {
     position: relative;
     height: 25px;
-    margin-left: 25px;
+    margin-left: 45px;  /* 20px stacked-genomes padding + 25px genome-container margin */
+    margin-right: 20px; /* Match stacked-genomes right padding */
     margin-top: 10px;
 }
 
@@ -577,7 +578,8 @@ tr:hover {
 .scale-bar {
     height: 2px;
     background: #999;
-    margin-left: 25px;
+    margin-left: 45px;  /* Match position-markers */
+    margin-right: 20px;
     margin-top: 5px;
 }
 
